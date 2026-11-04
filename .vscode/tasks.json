@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label": "Kindred: Run app", "type": "shell", "command": "./start.sh", "isBackground": true, "problemMatcher": [], "presentation": {"reveal": "always", "panel": "dedicated"}},
+    {"label": "Kindred: Build frontend", "type": "shell", "command": "npm run build", "options": {"cwd": "${workspaceFolder}/frontend"}, "group": "build", "problemMatcher": []},
+    {"label": "Kindred: Test backend", "type": "shell", "command": "${workspaceFolder}/.venv/bin/python -m unittest backend.test_workflow -v", "group": "test", "problemMatcher": []}
+  ]
+}
