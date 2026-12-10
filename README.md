@@ -1,13 +1,20 @@
 <h1 align="center">KindBridge</h1>
-<p align="center"><strong>A multi-agent platform for donating goods and coordinating pickup</strong></p>
+<p align="center"><strong>Match donated goods to nearby needs and coordinate pickup in one place.</strong></p>
 <p align="center">
+  <a href="#run-locally"><strong>Run locally</strong></a> ·
+  <a href="#try-the-demo">Try the demo</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#run-locally">Run locally</a> ·
-  <a href="#try-the-demo">Try the demo</a>
+  <a href="#machine-learning">Machine learning</a>
 </p>
 
-KindBridge helps donors find people and organizations that can use their electronics, books, clothes, and furniture. It matches item descriptions to nearby requests, checks that the items and pickup windows fit, and takes both parties from an accepted match to a confirmed handover and receipt. The demo runs with sample profiles and listings in Pune. The interface is branded **Kindred**.
+---
+
+KindBridge connects donors with people and organizations that can use their electronics, books, clothes, and furniture. The local demo includes sample profiles and listings in Pune. The interface is branded **Kindred**.
+
+| Publish an offer or need | Review a match | Coordinate delivery |
+| :--- | :--- | :--- |
+| Draft a listing from plain text and add pickup details. | Check compatibility and agree on the quantity before it is reserved. | Confirm transport, record handover, and acknowledge receipt. |
 
 ## How it works
 
@@ -30,10 +37,14 @@ flowchart TD
     K -->|"Issue reported"| O["Failed · awaiting resolution"]
     O -->|"Receipt confirmed"| M
 
-    classDef agent fill:#e7efdf,stroke:#57816c,color:#153728;
-    classDef booking fill:#f8eddd,stroke:#a87c40,color:#49351e;
+    classDef agent fill:#e7f1ff,stroke:#0d6efd,color:#052c65;
+    classDef decision fill:#fff3cd,stroke:#997404,color:#664d03;
+    classDef success fill:#d1e7dd,stroke:#198754,color:#0a3622;
+    classDef issue fill:#f8d7da,stroke:#b02a37,color:#58151c;
     class B,D,I agent;
-    class H,M,N booking;
+    class E,F decision;
+    class H,M success;
+    class G,N,O issue;
 ```
 
 1. **Publish an offer or a need.** Enter the item, quantity, condition, neighbourhood, and pickup window. The optional Intake Agent drafts details from plain text and asks for missing information. The user reviews the draft before publishing.
@@ -49,15 +60,26 @@ flowchart TD
 | Web app | React and Vite provide the dashboard, listing forms, match review, delivery coordination, notifications, and agent activity. |
 | API | FastAPI validates listings, checks booking participants, and applies reservation and delivery actions. |
 | Agent orchestration | Three compiled LangGraph state graphs handle intake, matching, and delivery assessment. The API applies changes to inventory and booking status. |
-| Semantic search | Sentence Transformers generates MiniLM embeddings stored in SQLite. Keyword-based vectors provide a local fallback when MiniLM is unavailable. |
-| Delivery estimate | A scikit-learn Random Forest estimates on-time completion from booking and route features. It is trained on synthetic demo data and provides an advisory score for human follow-up. |
+| Matching and delivery estimates | [MiniLM and Random Forest](#machine-learning) support matching and delivery coordination. |
 | Storage | SQLite stores demo profiles, listings, proposals, bookings, coordination events, notifications, and agent traces. |
+
+### LangGraph agents
 
 | LangGraph agent | Node sequence |
 | --- | --- |
 | Intake | Extract details → ask for missing details → return a draft for review |
 | Matching | Retrieve by cosine similarity → check suitability → explain proposed matches |
 | Delivery | Diagnose coordination risks → estimate on-time completion → suggest actions |
+
+## Machine learning
+
+| Model | Inputs and outputs |
+| --- | --- |
+| **MiniLM** · Sentence Transformers | Encodes listing titles and descriptions as vectors stored in SQLite. Cosine similarity ranks offer and request pairs. Keyword-based vectors provide a local fallback. |
+| **Random Forest** · scikit-learn | Uses booking information such as quantity, pickup-window length, and transport confirmation, along with travel time and traffic delay when available, to estimate on-time completion. |
+
+> [!IMPORTANT]
+> The Random Forest is trained on synthetic demo data. The score helps both parties decide when to check in about a delivery. Booking decisions stay with the donor and recipient.
 
 ## Run locally
 
@@ -99,6 +121,9 @@ See [`.env.example`](.env.example) for the default values.
 </details>
 
 ## Try the demo
+
+> [!TIP]
+> Use the **Demo profile** menu to play both sides of the same donation from one browser.
 
 1. Open **Suggested matches** as **Alex Morgan** and review the laptop match for **Asha Foundation**.
 2. Choose a quantity and accept. Switch to **Asha Foundation** using the **Demo profile** menu, then accept the same match. It now appears in **Deliveries** for both profiles.
