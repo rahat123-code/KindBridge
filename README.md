@@ -1,12 +1,7 @@
-<h1 align="center">KindBridge</h1>
+<h1 align="center">
+  <img src="docs/assets/kindbridge-banner.svg" alt="KindBridge" width="960">
+</h1>
 <p align="center"><strong>Match donated goods to nearby needs and coordinate pickup in one place.</strong></p>
-<p align="center">
-  <a href="#run-locally"><strong>Run locally</strong></a> ·
-  <a href="#try-the-demo">Try the demo</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#machine-learning">Machine learning</a>
-</p>
 
 ---
 
