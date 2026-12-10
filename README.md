@@ -50,13 +50,14 @@ flowchart TD
 | API | FastAPI validates listings, checks booking participants, and applies reservation and delivery actions. |
 | Agent orchestration | Three compiled LangGraph state graphs handle intake, matching, and delivery assessment. The API applies changes to inventory and booking status. |
 | Semantic search | Sentence Transformers generates MiniLM embeddings stored in SQLite. Keyword-based vectors provide a local fallback when MiniLM is unavailable. |
+| Delivery estimate | A scikit-learn Random Forest estimates on-time completion from booking and route features. It is trained on synthetic demo data and provides an advisory score for human follow-up. |
 | Storage | SQLite stores demo profiles, listings, proposals, bookings, coordination events, notifications, and agent traces. |
 
 | LangGraph agent | Node sequence |
 | --- | --- |
 | Intake | Extract details → ask for missing details → return a draft for review |
 | Matching | Retrieve by cosine similarity → check suitability → explain proposed matches |
-| Delivery | Check the pickup plan → flag coordination issues → suggest actions |
+| Delivery | Diagnose coordination risks → estimate on-time completion → suggest actions |
 
 ## Run locally
 
@@ -101,7 +102,7 @@ See [`.env.example`](.env.example) for the default values.
 
 1. Open **Suggested matches** as **Alex Morgan** and review the laptop match for **Asha Foundation**.
 2. Choose a quantity and accept. Switch to **Asha Foundation** using the **Demo profile** menu, then accept the same match. It now appears in **Deliveries** for both profiles.
-3. Open the booking to confirm transport responsibility, preview the route, or propose a different pickup window.
+3. Open the booking to review the completion estimate. Confirm transport responsibility, preview the route, or propose a different pickup window.
 4. Switch to **Alex Morgan** and select **Confirm handover**. Switch back to **Asha Foundation** and select **Confirm receipt**. The booking now shows **Delivered**.
 5. Open **Notifications** for updates and **Agents & insights** for graph definitions and recent execution traces.
 
@@ -112,7 +113,7 @@ See [`.env.example`](.env.example) for the default values.
 | [`frontend/src/`](frontend/src/) | React screens and the delivery coordination panel |
 | [`backend/main.py`](backend/main.py) | FastAPI routes, demo seed data, booking actions, and reminders |
 | [`backend/agents.py`](backend/agents.py) | LangGraph workflows and their tools |
-| [`backend/intelligence.py`](backend/intelligence.py) | Embeddings and similarity checks used to match offers with requests |
+| [`backend/intelligence.py`](backend/intelligence.py) | Embeddings, similarity checks, and the completion model |
 | [`backend/database.py`](backend/database.py) · [`backend/routing.py`](backend/routing.py) | SQLite schema and transactions, plus routing providers |
 | [`backend/test_workflow.py`](backend/test_workflow.py) | Workflow and routing tests using temporary SQLite storage and mocked provider responses |
 
